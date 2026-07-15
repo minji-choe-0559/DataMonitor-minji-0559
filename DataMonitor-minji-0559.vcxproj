@@ -159,16 +159,21 @@
     <ClInclude Include="IJsonReader.h" />
     <ClInclude Include="MonitoringLogic.h" />
     <ClInclude Include="Formatter.h" />
+    <ClInclude Include="JsonValue.h" />
+    <ClInclude Include="JsonParser.h" />
     <ClInclude Include="tests\OutputCapture.h" />
     <ClInclude Include="tests\fakes\FakeJsonReader.h" />
   </ItemGroup>
   <ItemGroup>
     <ClCompile Include="MonitoringLogic.cpp" />
     <ClCompile Include="Formatter.cpp" />
+    <ClCompile Include="JsonValue.cpp" />
+    <ClCompile Include="JsonParser.cpp" />
     <ClCompile Include="main.cpp" />
     <ClCompile Include="tests\MonitoringLogicTest.cpp" />
     <ClCompile Include="tests\FormatterTest.cpp" />
     <ClCompile Include="tests\FakeReaderScenariosTest.cpp" />
+    <ClCompile Include="tests\JsonParserTest.cpp" />
   </ItemGroup>
   <Import Project="$(VCTargetsPath)\Microsoft.Cpp.targets" />
   <ImportGroup Label="ExtensionTargets">
