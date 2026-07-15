@@ -13,14 +13,14 @@ std::string formatList(const std::vector<SampleRecord>& sortedRecords) {
         return out.str();
     }
 
+    // name에 한글이 섞이면 UTF-8 바이트 수와 터미널 표시 폭이 달라 std::setw 고정폭 정렬이
+    // 어긋난다. 폭 계산 없이 구분자로만 열을 나누어 이 문제를 근본적으로 피한다.
     out << "시료 목록 (총 " << sortedRecords.size() << "건)\n";
-    out << std::left << std::setw(12) << "sampleCode" << std::setw(20) << "name" << std::setw(16)
-        << "avgProcessTime" << std::setw(10) << "yield" << std::setw(10) << "stock" << "\n";
+    out << "sampleCode | name | avgProcessTime | yield | stock\n";
 
     for (const SampleRecord& record : sortedRecords) {
-        out << std::left << std::setw(12) << record.sampleCode << std::setw(20) << record.name
-            << std::setw(16) << std::fixed << std::setprecision(1) << record.avgProcessTime
-            << std::setw(10) << std::setprecision(1) << record.yieldRate << std::setw(10)
+        out << record.sampleCode << " | " << record.name << " | " << std::fixed
+            << std::setprecision(1) << record.avgProcessTime << " | " << record.yieldRate << " | "
             << record.stock << "\n";
     }
 
