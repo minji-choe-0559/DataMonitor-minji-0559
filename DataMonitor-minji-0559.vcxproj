@@ -160,12 +160,15 @@
     <ClInclude Include="MonitoringLogic.h" />
     <ClInclude Include="Formatter.h" />
     <ClInclude Include="tests\OutputCapture.h" />
+    <ClInclude Include="tests\fakes\FakeJsonReader.h" />
   </ItemGroup>
   <ItemGroup>
     <ClCompile Include="MonitoringLogic.cpp" />
     <ClCompile Include="Formatter.cpp" />
     <ClCompile Include="main.cpp" />
     <ClCompile Include="tests\MonitoringLogicTest.cpp" />
+    <ClCompile Include="tests\FormatterTest.cpp" />
+    <ClCompile Include="tests\FakeReaderScenariosTest.cpp" />
   </ItemGroup>
   <Import Project="$(VCTargetsPath)\Microsoft.Cpp.targets" />
   <ImportGroup Label="ExtensionTargets">
