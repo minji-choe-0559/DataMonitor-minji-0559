@@ -172,7 +172,21 @@ DataMonitor \
 
 ## 15. PoC 결과 기록 영역
 
-- 실행일: TBD
-- Harness 결과: TBD
-- 실제 JSON 파일 조회 결과: TBD
-- 발견된 제한사항: TBD
+- 실행일: 2026-07-15
+- Harness 결과: `msbuild /t:Verify` — FormatCheck(clang-format) + Build(`/W4 /WX`, Debug/Release ×
+  x64) + RunTests 전부 통과. 50개 테스트(8개 test suite: MonitoringLogic 6, Formatter 6,
+  FakeReaderScenarios 7, JsonParser 9, FileJsonReader 9, CliOptions 5, Compatibility 2,
+  ReadOnly 6) 전부 통과.
+- 실제 JSON 파일 조회 결과: 실제 exe(`DataMonitor.exe --data-file <fixture>`)로 한글 시료명을
+  포함한 fixture를 수동 실행해 List/Summary 출력을 확인(정렬/합계/평균 일치)하고, 존재하지 않는
+  경로에 대해 최종 경로가 포함된 오류 메시지를 확인했다. DummyDataGenerator-minji-0559 산출물은
+  아직 준비되지 않아, 동일 계약 포맷의 정적 fixture(`tests/fixtures/
+  dummy_data_generator_sample.json`)로 CompatibilityTest를 자동화했다(FR-010/FR-011 커버).
+- Read-only 결과: `ReadOnlyTest` 6개 — 성공/손상 JSON/schemaVersion 불일치/필수 필드 누락/파일
+  없음 각 경로와 반복 읽기에서 파일 내용이 바이트 단위로 불변임을 확인(FR-012, NFR-001).
+- 발견된 제한사항:
+  - DummyDataGenerator 미비로 실제 산출물 대신 정적 fixture로 호환성 검증(README.md 16장).
+  - 자체 구현 JSON 파서는 sample.json 계약 범위로 한정된 최소 구현(서로게이트 쌍 등 전체 JSON
+    스펙 미검증).
+  - 한글 포함 List 출력은 고정폭 대신 `" | "` 구분자 정렬 방식을 사용(README.md 16장).
+  - Win32(x86) 구성은 x64만큼 반복 검증하지 않음.

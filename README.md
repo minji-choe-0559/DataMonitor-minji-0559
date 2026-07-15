@@ -35,8 +35,9 @@ JSON 파일에 저장된 SampleRecord 데이터를 콘솔에서 조회할 수 �
 
 ## 4. 사용 중인 JSON 라이브러리
 
-TBD — Reader 계층 구현 시 확정(직접 구현 또는 재사용 가능한 파싱 엔진 검토는 [PLAN.md](PLAN.md)
-Step 1/4에서 다룬다).
+**없음.** DataPersistence와 마찬가지로 외부 JSON 라이브러리를 사용하지 않고, 읽기 전용 최소
+파서(`JsonValue`/`JsonParser`)를 직접 구현했다. DataMonitor는 파일을 쓰지 않으므로 직렬화(쓰기)
+기능은 포함하지 않는다.
 
 ## 5. CLI와 기본 경로
 
@@ -84,21 +85,40 @@ DataMonitor \
 
 ## 8. Build 방법
 
-TBD — 솔루션/프로젝트 구조 확정 후 [PLAN.md](PLAN.md) Step 1에서 채운다.
+Visual Studio(`.slnx`/`.vcxproj`), MSBuild 기반. NuGet 패키지(gmock)는 최초 1회 복원 필요(Visual
+Studio에서 열면 자동 복원되거나, `nuget restore` 사용).
 
 ```powershell
 msbuild DataMonitor-minji-0559.vcxproj /t:Build /p:Configuration=Debug /p:Platform=x64
 ```
 
+`Configuration`은 `Debug`/`Release`, `Platform`은 `x64`/`Win32` 모두 지원한다.
+
 ## 9. Test 방법
 
-TBD — 단위 테스트(Fake Reader)와 통합 테스트(실제 JSON 파일) 실행 방법을 [PLAN.md](PLAN.md) Step
-1/3/5 완료 후 확정한다.
+GoogleTest(NuGet `gmock`) 기반. 빌드 후 실행 파일에 `--gtest`로 시작하는 인자를 하나라도 주면
+테스트 모드로 동작한다(DataMonitor의 실행 인자 `--data-file`/`--list`/`--summary`와 겹치지 않도록
+"인자 존재 여부"가 아니라 "`--gtest` 접두사 존재 여부"로 판별한다).
+
+```powershell
+msbuild DataMonitor-minji-0559.vcxproj /t:Build /p:Configuration=Debug /p:Platform=x64
+.\x64\Debug\DataMonitor.exe --gtest_color=yes
+```
 
 ## 10. 전체 Harness 실행 방법
 
-TBD — 단일 verify 명령(Build + Unit Test + 통합 테스트 + Format + Warning)을 [PLAN.md](PLAN.md)
-Step 1/6에서 확정한다.
+단일 MSBuild 타겟 `Verify`가 FormatCheck(clang-format) + Build(`/W4 /WX`) + RunTests(전체 GoogleTest
+스위트)를 순서대로 수행한다.
+
+```powershell
+msbuild DataMonitor-minji-0559.vcxproj /t:Verify /p:Configuration=Debug /p:Platform=x64
+```
+
+현재 50개 테스트(8개 test suite: MonitoringLogic 6, Formatter 6, FakeReaderScenarios 7,
+JsonParser 9, FileJsonReader 9, CliOptions 5, Compatibility 2, ReadOnly 6)가 모두 포함되어
+있다. Debug/Release × x64 구성에서 Verify 전체 통과를 확인했다(Win32는 별도로 검증하지 않음).
+`ClangFormatExe` 프로퍼티로 clang-format 경로를 재정의할 수 있다(기본값은 VS에 포함된 LLVM
+툴체인 경로).
 
 ## 11. 실행 방법
 
@@ -137,7 +157,18 @@ Step 1/6에서 확정한다.
 
 ## 16. 알려진 제한사항
 
-- TBD — 구현 과정에서 발견되는 제한사항을 이 항목에 계속 추가한다.
+- DummyDataGenerator-minji-0559가 아직 이 워크스페이스에 준비되지 않아, 호환성 검증(Compatibility
+  Test)은 실제 산출물 대신 동일한 v1 계약 포맷의 정적 fixture(`tests/fixtures/
+  dummy_data_generator_sample.json`)로 대체했다. DummyDataGenerator가 준비되면 같은 테스트를
+  실제 산출물로 재실행해 재확인해야 한다.
+- 직접 구현한 JSON 파서는 sample.json 계약 범위(object/array/string/number/bool/null, 기본
+  이스케이프, `\uXXXX` 유니코드 이스케이프)만 지원하는 최소 구현이다. 서로게이트 쌍이 필요한
+  BMP 밖 유니코드 문자, 매우 큰 숫자 등 JSON 스펙 전체를 검증하지는 않았다.
+- List 출력은 한글이 섞인 `name` 필드에서 `std::setw` 고정폭 정렬이 어긋나는 문제가 있어(UTF-8
+  바이트 수와 터미널 표시 폭 불일치), 고정폭 대신 `" | "` 구분자 방식으로 표를 구성한다. 컬럼이
+  시각적으로 완전히 정렬되지는 않지만 각 필드 경계는 명확하다.
+- 대화형 Refresh 메뉴는 이번 PoC 범위에 포함하지 않았다([PLAN.md](PLAN.md) "선택 확장 사항" 참고).
+- Win32(x86) 구성은 Debug/Release x64만큼 반복적으로 Verify를 재실행하지는 않았다.
 
 ## 17. DataPersistence가 정의한 계약을 따르는 방식
 
