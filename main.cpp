@@ -8,6 +8,11 @@
 #include <iostream>
 #include <string_view>
 
+#include "CliOptions.h"
+#include "FileJsonReader.h"
+#include "Formatter.h"
+#include "MonitoringLogic.h"
+
 namespace {
 
 // Visual Studio의 GoogleTest 어댑터(Test Explorer)는 --gtest_list_tests 같은 자체 플래그로
@@ -20,6 +25,29 @@ bool isTestRun(int argc, char** argv) {
         }
     }
     return false;
+}
+
+int runCli(int argc, char** argv) {
+    CliOptions options = parseCliOptions(argc, argv);
+
+    FileJsonReader reader(options.dataFile);
+    ReadResult result = reader.read();
+
+    if (!result.isSuccess()) {
+        std::cout << Formatter::formatError(result);
+        return 1;
+    }
+
+    if (options.showList) {
+        std::vector<SampleRecord> sorted = MonitoringLogic::sortedBySampleCode(result.records);
+        std::cout << Formatter::formatList(sorted);
+    }
+    if (options.showSummary) {
+        SummaryResult summary = MonitoringLogic::computeSummary(result.records);
+        std::cout << Formatter::formatSummary(summary);
+    }
+
+    return 0;
 }
 
 }  // namespace
@@ -36,6 +64,5 @@ int main(int argc, char** argv) {
         return RUN_ALL_TESTS();
     }
 
-    std::cout << "DataMonitor PoC — 아직 CLI가 연결되지 않았습니다 (Step 4에서 구현 예정).\n";
-    return 0;
+    return runCli(argc, argv);
 }
