@@ -144,6 +144,9 @@ DataMonitor \
   최종 경로가 포함된 "파일 없음" 오류가 출력되고 새 파일은 생성되지 않는다.
 - **AC-05 (FR-008)**: Given JSON 문법이 깨진 파일일 때, When 실행하면, Then "손상된 JSON" 오류가
   출력되고 파일 내용은 변경되지 않는다.
+- **AC-05b (FR-008)**: Given 레코드에 `sampleCode`/`name`/`avgProcessTime`/`yield`/`stock` 중
+  하나라도 누락되거나 타입이 맞지 않는 파일일 때, When 실행하면, Then "손상된 데이터" 오류(손상된
+  JSON과는 구분되는 별도 메시지)가 출력되고 부분 출력 없이 파일 내용은 변경되지 않는다.
 - **AC-06 (FR-009)**: Given `schemaVersion`이 `2`이거나 누락된 파일일 때, When 실행하면, Then
   "지원하지 않는 schemaVersion" 오류가 출력된다.
 - **AC-07 (FR-010)**: Given DummyDataGenerator가 생성한 실제 파일일 때, When `--list --summary`를

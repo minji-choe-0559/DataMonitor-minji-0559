@@ -76,10 +76,12 @@ type(scope): 요약
 | `docs` | README/POC_SPEC/PLAN 등 문서 전반 |
 | `harness` | 로컬 verify 스크립트/워크플로우 |
 | `contract` | `docs/DATA_CONTRACT.md`(소비자 요약본) 변경 |
-| `reader` | 실제/Fake JSON Reader 인터페이스와 구현 |
-| `monitor` | Monitoring Logic(정렬, Summary 계산) |
+| `reader` | JSON 파싱 엔진(JsonValue/JsonParser)과 Reader 인터페이스 설계 |
+| `json` | 실제 파일 시스템 기반 FileJsonReader 구현과 CliOptions/CLI 연결 |
+| `monitor` | Monitoring Logic(정렬, Summary 계산), 또는 특정 하위 scope로 분류하기 애매한 프로젝트 전반의 변경(빌드 스캐폴딩, 문서 초안, Formatter 버그 수정 등 Step 단위 요약 커밋) |
 | `formatter` | 콘솔 출력 문자열 구성(Formatter) |
 | `cli` | 커맨드라인 인자 파싱, 기본 경로 처리 |
+| `summary` | Fake Reader 기반 List/Summary 시나리오 통합 테스트 |
 | `readonly` | 파일 불변성(읽기 전용) 검증 |
 | `compatibility` | DummyDataGenerator 생성 파일과의 호환성 검증 |
 
@@ -114,8 +116,9 @@ type(scope): 요약
 
 - `docs(contract): import json contract v1 snapshot`
 - `test(summary): add empty and populated data scenarios`
-- `feat(summary): calculate sample count and total stock`
+- `feat(monitor): calculate sample count and total stock`
 - `feat(monitor): format persisted sample records`
+- `feat(reader): implement minimal read-only json parser`
 - `feat(json): load sample data from json file`
 - `test(compatibility): read generated sample data`
 - `test(readonly): verify monitor leaves data file unchanged`
