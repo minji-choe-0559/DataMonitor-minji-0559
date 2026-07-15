@@ -157,10 +157,13 @@
     <ClInclude Include="ReadResult.h" />
     <ClInclude Include="SampleRecord.h" />
     <ClInclude Include="IJsonReader.h" />
+    <ClInclude Include="MonitoringLogic.h" />
     <ClInclude Include="tests\OutputCapture.h" />
   </ItemGroup>
   <ItemGroup>
+    <ClCompile Include="MonitoringLogic.cpp" />
     <ClCompile Include="main.cpp" />
+    <ClCompile Include="tests\MonitoringLogicTest.cpp" />
   </ItemGroup>
   <Import Project="$(VCTargetsPath)\Microsoft.Cpp.targets" />
   <ImportGroup Label="ExtensionTargets">
