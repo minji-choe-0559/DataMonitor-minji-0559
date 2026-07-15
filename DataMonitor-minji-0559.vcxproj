@@ -153,6 +153,15 @@
     <None Include="packages.config" />
     <None Include=".clang-format" />
   </ItemGroup>
+  <ItemGroup>
+    <ClInclude Include="ReadResult.h" />
+    <ClInclude Include="SampleRecord.h" />
+    <ClInclude Include="IJsonReader.h" />
+    <ClInclude Include="tests\OutputCapture.h" />
+  </ItemGroup>
+  <ItemGroup>
+    <ClCompile Include="main.cpp" />
+  </ItemGroup>
   <Import Project="$(VCTargetsPath)\Microsoft.Cpp.targets" />
   <ImportGroup Label="ExtensionTargets">
     <Import Project="packages\gmock.1.11.0\build\native\gmock.targets" Condition="Exists('packages\gmock.1.11.0\build\native\gmock.targets')" />
@@ -162,5 +171,29 @@
       <ErrorText>이 프로젝트는 이 컴퓨터에 없는 NuGet 패키지를 참조합니다. 해당 패키지를 다운로드하려면 NuGet 패키지 복원을 사용하십시오. 자세한 내용은 http://go.microsoft.com/fwlink/?LinkID=322105를 참조하십시오. 누락된 파일은 {0}입니다.</ErrorText>
     </PropertyGroup>
     <Error Condition="!Exists('packages\gmock.1.11.0\build\native\gmock.targets')" Text="$([System.String]::Format('$(ErrorText)', 'packages\gmock.1.11.0\build\native\gmock.targets'))" />
+  </Target>
+
+  <!-- ================= Step 1 Harness: 단일 Verify 타겟 ================= -->
+  <!-- 사용법: msbuild DataMonitor-minji-0559.vcxproj /t:Verify /p:Configuration=Debug /p:Platform=x64 -->
+  <PropertyGroup>
+    <ClangFormatExe Condition="'$(ClangFormatExe)'==''">C:\Program Files\Microsoft Visual Studio\18\Community\VC\Tools\Llvm\x64\bin\clang-format.exe</ClangFormatExe>
+  </PropertyGroup>
+
+  <Target Name="FormatCheck">
+    <ItemGroup>
+      <FormatSources Include="*.h;*.cpp;tests\**\*.h;tests\**\*.cpp" />
+    </ItemGroup>
+    <Exec Command="&quot;$(ClangFormatExe)&quot; --dry-run --Werror @(FormatSources -&gt; '&quot;%(Identity)&quot;', ' ')"
+          Condition="Exists('$(ClangFormatExe)')" />
+    <Warning Text="clang-format.exe를 찾을 수 없어 FormatCheck를 건너뜁니다: $(ClangFormatExe)"
+             Condition="!Exists('$(ClangFormatExe)')" />
+  </Target>
+
+  <Target Name="RunTests" DependsOnTargets="Build">
+    <Exec Command="&quot;$(TargetPath)&quot; --gtest_color=yes" />
+  </Target>
+
+  <Target Name="Verify" DependsOnTargets="FormatCheck;Build;RunTests">
+    <Message Text="Verify 완료: FormatCheck + Build(/W4 /WX) + RunTests" Importance="high" />
   </Target>
 </Project>
