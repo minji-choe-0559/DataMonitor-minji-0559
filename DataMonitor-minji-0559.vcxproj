@@ -165,6 +165,7 @@
     <ClInclude Include="CliOptions.h" />
     <ClInclude Include="tests\OutputCapture.h" />
     <ClInclude Include="tests\fakes\FakeJsonReader.h" />
+    <ClInclude Include="tests\TempJsonFile.h" />
   </ItemGroup>
   <ItemGroup>
     <ClCompile Include="MonitoringLogic.cpp" />
@@ -180,6 +181,11 @@
     <ClCompile Include="tests\JsonParserTest.cpp" />
     <ClCompile Include="tests\FileJsonReaderTest.cpp" />
     <ClCompile Include="tests\CliOptionsTest.cpp" />
+    <ClCompile Include="tests\CompatibilityTest.cpp" />
+    <ClCompile Include="tests\ReadOnlyTest.cpp" />
+  </ItemGroup>
+  <ItemGroup>
+    <None Include="tests\fixtures\dummy_data_generator_sample.json" />
   </ItemGroup>
   <Import Project="$(VCTargetsPath)\Microsoft.Cpp.targets" />
   <ImportGroup Label="ExtensionTargets">

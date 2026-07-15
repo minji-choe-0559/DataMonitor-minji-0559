@@ -1,41 +1,8 @@
 #include "../FileJsonReader.h"
 
-#include <cstdint>
-#include <filesystem>
-#include <fstream>
-
 #include <gtest/gtest.h>
 
-namespace {
-
-// 테스트마다 독립적인 임시 파일을 사용하고, 소멸 시 정리한다(레포지토리에 산출물이 남지 않도록).
-class TempJsonFile {
-   public:
-    explicit TempJsonFile(const std::string& content) {
-        path_ = std::filesystem::temp_directory_path() /
-                ("datamonitor_test_" + std::to_string(reinterpret_cast<std::uintptr_t>(this)) +
-                 ".json");
-        std::ofstream file(path_, std::ios::binary);
-        file << content;
-    }
-
-    ~TempJsonFile() {
-        std::error_code ec;
-        std::filesystem::remove(path_, ec);
-    }
-
-    TempJsonFile(const TempJsonFile&) = delete;
-    TempJsonFile& operator=(const TempJsonFile&) = delete;
-
-    const std::filesystem::path& path() const {
-        return path_;
-    }
-
-   private:
-    std::filesystem::path path_;
-};
-
-}  // namespace
+#include "TempJsonFile.h"
 
 TEST(FileJsonReaderTest, ReadsValidFileWithRecords) {
     TempJsonFile file(R"({"schemaVersion":1,"records":[
