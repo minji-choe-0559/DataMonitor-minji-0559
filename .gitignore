@@ -1,0 +1,26 @@
+# Visual Studio
+.vs/
+*.user
+
+# Build outputs
+[Dd]ebug/
+[Rr]elease/
+x64/
+x86/
+*.obj
+*.ilk
+*.pdb
+*.exe
+*.log
+
+# NuGet
+packages/
+*.nupkg
+
+# Runtime data files (do not commit real persisted data)
+data/*.json
+!data/.gitkeep
+
+# Test-generated temporary files
+tests/**/*.tmp
+tests/**/tmp_*
